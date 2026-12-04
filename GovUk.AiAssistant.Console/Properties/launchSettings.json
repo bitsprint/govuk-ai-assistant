@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "GovUk.AiAssistant.Console": {
+      "commandName": "Project"
+    },
+    "Container (Dockerfile)": {
+      "commandName": "Docker"
+    }
+  }
+}
