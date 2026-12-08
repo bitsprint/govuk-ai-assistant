@@ -5,6 +5,11 @@
 
 # dotenv files
 .env
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
 
 # User-specific files
 *.rsuser

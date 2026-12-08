@@ -1,3 +1,9 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/GovUk.Api/GovUk.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/GovUk.Tests/GovUk.Tests.csproj" />
+  </Folder>
   <Project Path="GovUk.AiAssistant.Console/GovUk.AiAssistant.Console.csproj" />
 </Solution>
