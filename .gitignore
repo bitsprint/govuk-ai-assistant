@@ -5,6 +5,12 @@
 
 # dotenv files
 .env
+.dotnet-cli/
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.tfvars
 
 # User-specific files
 *.rsuser
