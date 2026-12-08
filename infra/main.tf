@@ -46,7 +46,6 @@ resource "azurerm_search_service" "guidance" {
   replica_count                 = 1
   partition_count               = 1
   local_authentication_enabled  = false
-  authentication_failure_mode   = "http403"
   public_network_access_enabled = true
   tags                          = { project = "govuk-ai-assistant", environment = "dev" }
 }

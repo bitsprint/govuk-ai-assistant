@@ -90,7 +90,9 @@ app.MapGet("/health", () => Results.Ok(new { status = "alive", azureConnectivity
 app.MapPost("/ask", async (Question question, AnswerService service, HttpContext context) => {
     using var timeout = CancellationTokenSource.CreateLinkedTokenSource(context.RequestAborted);
     timeout.CancelAfter(TimeSpan.FromSeconds(60));
-    return Results.Ok(await service.AskAsync(question.Text, timeout.Token));
+    var answer = await service.AskAsync(question.Text, timeout.Token);
+    app.Logger.LogInformation("Answer outcome: abstained {Abstained}, reason {Reason}, citations {CitationCount}", answer.Abstained, answer.Reason ?? "answered", answer.Citations.Count);
+    return Results.Ok(answer);
 }).RequireRateLimiting("requests");
 app.MapMcp("/mcp").RequireRateLimiting("requests");
 app.Run();

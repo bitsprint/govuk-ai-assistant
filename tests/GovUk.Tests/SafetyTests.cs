@@ -23,6 +23,26 @@ public class SafetyTests
     public void FailsClosedForInvalidOrUnsupportedAnswers(string raw) => Assert.True(Policy.ValidateAnswer(raw, Evidence).Abstained);
 
     [Fact]
+    public async Task RequestLocalLabelsKeepCitationsAttachedToServerOwnedSources()
+    {
+        var answer = await new AnswerService(new OneRetriever(), new EchoCitationModel()).AskAsync("Pension?", default);
+        Assert.False(answer.Abstained);
+        var citation = Assert.Single(answer.Citations);
+        Assert.Equal("S1", citation.Id);
+        Assert.Equal("https://www.gov.uk/new-state-pension", citation.Url);
+    }
+    [Theory]
+    [InlineData("not json", "invalid_json")]
+    [InlineData("{\"abstain\":true}", "model_abstained")]
+    [InlineData("{\"abstain\":false,\"answer\":\"Invented [fake]\",\"sourceIds\":[\"fake\"]}", "unknown_source_id")]
+    public void DistinguishesModelAbstentionFromValidationRejection(string raw, string reason)
+    {
+        var answer = Policy.ValidateAnswer(raw, Evidence);
+        Assert.True(answer.Abstained);
+        Assert.Equal(reason, answer.Reason);
+        Assert.Empty(answer.Citations);
+    }
+    [Fact]
     public void ReturnsOnlyServerOwnedCitations()
     {
         var answer = Policy.ValidateAnswer("{\"abstain\":false,\"answer\":\"Check your pension age [a].\",\"sourceIds\":[\"a\"]}", Evidence);
@@ -69,4 +89,11 @@ public class SafetyTests
     { public Task<IReadOnlyList<Chunk>> SearchAsync(string query, CancellationToken ct) => Task.FromResult<IReadOnlyList<Chunk>>([]); }
     private sealed class MustNotRunModel : IAnswerModel
     { public Task<string> GenerateAsync(string question, IReadOnlyList<Chunk> chunks, CancellationToken ct) => throw new Exception("Should not call model"); }
+    private sealed class OneRetriever : IRetriever
+    { public Task<IReadOnlyList<Chunk>> SearchAsync(string query, CancellationToken ct) => Task.FromResult<IReadOnlyList<Chunk>>([new("opaque-index-key", "Pension", "https://www.gov.uk/new-state-pension", "Guidance", "2026-12-08")]); }
+    private sealed class EchoCitationModel : IAnswerModel
+    {
+        public Task<string> GenerateAsync(string question, IReadOnlyList<Chunk> chunks, CancellationToken ct)
+            => Task.FromResult(System.Text.Json.JsonSerializer.Serialize(new { abstain = false, answer = $"Guidance [{chunks[0].Id}].", sourceIds = new[] { chunks[0].Id } }));
+    }
 }
