@@ -1,6 +1,6 @@
 # GOV.UK AI Guidance Assistant
 
-Personal, AI-assisted .NET 10 RAG prototype by Paul Hazell. It retrieves curated GOV.UK guidance, generates a cited explanation, and abstains when it cannot provide a validated answer. It is not a GOV.UK service or a production deployment.
+Personal, AI-assisted .NET 10 RAG prototype by Paul Hazells. It retrieves curated GOV.UK guidance, generates a cited explanation, and abstains when it cannot provide a validated answer. It is not a GOV.UK service or a production deployment.
 
 ## Architecture
 
